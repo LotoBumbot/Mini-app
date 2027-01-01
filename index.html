@@ -1,0 +1,1136 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Меню без головной боли</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Telegram Web App SDK (for native integration when opened in Telegram) -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            cream: '#F9F8F6',
+            sage: {
+              DEFAULT: '#4A7C59',
+              light: '#EAF1EC',
+              dark: '#3A6346',
+            },
+            terra: {
+              DEFAULT: '#D97736',
+              light: '#FDF3EC',
+            },
+            charcoal: '#1F2421',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling and mobile polish */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #EAE8E3;
+      color: #1F2421;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 480px) {
+      html, body {
+        background-color: #F9F8F6;
+      }
+    }
+
+    /* Hide scrollbar for horizontal day pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle fade/slide animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom checkbox styling */
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 7px;
+      border: 1.8px solid #C5CBC6;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.16s ease;
+    }
+    .custom-check:checked {
+      background-color: #4A7C59;
+      border-color: #4A7C59;
+    }
+    .custom-check:checked::after {
+      content: "";
+      width: 11px;
+      height: 6px;
+      border-left: 2.2px solid #ffffff;
+      border-bottom: 2.2px solid #ffffff;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+
+    /* Safe area padding for iPhones */
+    .pb-safe {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- App Shell: centered mobile viewport on desktop, full width on mobile -->
+  <div id="app" class="relative mx-auto min-h-screen w-full max-w-[430px] bg-cream shadow-[0_0_40px_rgba(31,36,33,0.08)] flex flex-col">
+
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-black/[0.06] px-4 py-3 flex items-center justify-between">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-sage text-white shrink-0">
+            <!-- Inline SVG Icon: Utensils/Bowl -->
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M5.6 5.6l2.8 2.8M18.4 5.6l-2.8 2.8" />
+              <path d="M4 12h16a8 8 0 0 1-16 0Z" />
+              <path d="M8 20h8" />
+            </svg>
+          </span>
+          <h1 class="text-[16px] font-bold tracking-tight text-charcoal truncate">Меню без головной боли</h1>
+        </div>
+        <p class="text-[12px] text-charcoal/55 pl-9 mt-0.5 leading-none">План ужинов на 7 дней</p>
+      </div>
+
+      <!-- Small Telegram-style badge -->
+      <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-sage-light px-2.5 py-1 text-[11px] font-semibold text-sage">
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+        </svg>
+        Mini App
+      </span>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main id="mainContent" class="flex-1 px-4 pt-4 pb-28 overflow-x-hidden">
+      <!-- Dynamic Tab Views Rendered Here -->
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-black/[0.07] px-2 pt-2 pb-safe">
+      <div class="grid grid-cols-3 gap-1">
+        <button data-tab="menu" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors text-sage bg-sage-light/70">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span class="text-[11px] font-semibold">Меню</span>
+        </button>
+
+        <button data-tab="shopping" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors text-charcoal/55 hover:text-charcoal">
+          <div class="relative">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span id="navShoppingBadge" class="hidden absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-terra text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[11px] font-semibold">Список покупок</span>
+        </button>
+
+        <button data-tab="swaps" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors text-charcoal/55 hover:text-charcoal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <span class="text-[11px] font-semibold">Замены</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Swap Dish Modal / Bottom Drawer -->
+    <div id="swapModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-charcoal/40 backdrop-blur-[2px]">
+      <div class="w-full max-w-[430px] bg-cream rounded-t-3xl max-h-[82vh] flex flex-col animate-slide-up shadow-2xl">
+        <div class="px-5 pt-4 pb-3 border-b border-black/[0.07] flex items-center justify-between">
+          <div>
+            <h3 class="text-[16px] font-bold text-charcoal">Заменить блюдо</h3>
+            <p id="swapModalSubtitle" class="text-[12px] text-charcoal/55">Выберите быструю замену на этот день</p>
+          </div>
+          <button id="closeSwapModal" class="h-8 w-8 rounded-full bg-white border border-black/10 flex items-center justify-center text-charcoal/70 hover:text-charcoal">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="swapModalList" class="p-4 overflow-y-auto space-y-2.5 pb-8"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
+      <div class="rounded-full bg-charcoal text-white px-4 py-2 text-[13px] font-medium shadow-lg flex items-center gap-2 whitespace-nowrap">
+        <svg class="w-4 h-4 text-[#7BC492]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toastText">Список скопирован!</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Data & State Management
+     * All dinners, departments, substitutions, and emergency meals are in Russian.
+     */
+    const DAYS = [
+      { id: 'mon', short: 'Пн', full: 'Понедельник' },
+      { id: 'tue', short: 'Вт', full: 'Вторник' },
+      { id: 'wed', short: 'Ср', full: 'Среда' },
+      { id: 'thu', short: 'Чт', full: 'Четверг' },
+      { id: 'fri', short: 'Пт', full: 'Пятница' },
+      { id: 'sat', short: 'Сб', full: 'Суббота' },
+      { id: 'sun', short: 'Вс', full: 'Воскресенье' },
+    ];
+
+    const DEPARTMENTS = [
+      { id: 'meat', name: 'Мясо и птица', icon: '🍗' },
+      { id: 'veg', name: 'Овощи и зелень', icon: '🥦' },
+      { id: 'pantry', name: 'Бакалея', icon: '🥫' },
+      { id: 'dairy', name: 'Молочка', icon: '🥛' },
+    ];
+
+    const DISH_LIBRARY = {
+      pasta_turkey: {
+        id: 'pasta_turkey',
+        name: 'Сливочная паста с индейкой',
+        time: '20 мин',
+        tagline: 'Любимый ужин детей',
+        ingredients: [
+          { name: 'Филе индейки', amount: '400 г', dept: 'meat' },
+          { name: 'Макароны (пенне или спиральки)', amount: '300 г', dept: 'pantry' },
+          { name: 'Сливки 10–20%', amount: '200 мл', dept: 'dairy' },
+          { name: 'Сыр твёрдый', amount: '70 г', dept: 'dairy' },
+          { name: 'Чеснок', amount: '2 зубчика', dept: 'veg' },
+        ],
+        steps: [
+          'Поставь воду для макарон и отвари их до готовности по инструкции.',
+          'Нарежь индейку кусочками, обжарь 7 минут, добавь измельчённый чеснок и соль.',
+          'Влей сливки, прогрей 3 минуты, смешай с макаронами и посыпь тёртым сыром.',
+        ],
+        rushTip: 'Если используешь мелкие макароны, соус и паста будут готовы одновременно за 15 минут.',
+        swapTip: 'Нет сливок → смешай 150 мл молока с 1 ст. л. сливочного масла и щепоткой муки.',
+      },
+      chicken_sheetpan: {
+        id: 'chicken_sheetpan',
+        name: 'Курица с овощами в одном противне',
+        time: '25–30 мин',
+        tagline: 'Без лишней посуды',
+        ingredients: [
+          { name: 'Филе куриное', amount: '500 г', dept: 'meat' },
+          { name: 'Кабачок', amount: '1 шт.', dept: 'veg' },
+          { name: 'Морковь', amount: '1 шт.', dept: 'veg' },
+          { name: 'Масло растительное', amount: '2 ст. л.', dept: 'pantry' },
+          { name: 'Соль и любимые специи', amount: 'по вкусу', dept: 'pantry' },
+        ],
+        steps: [
+          'Нарежь курицу, кабачок и морковь кубиками, перемешай в миске с маслом и специями.',
+          'Выложи всё в один слой на противень с пергаментом.',
+          'Запекай 25–30 минут при 190°C до румяной корочки.',
+        ],
+        rushTip: 'Застели противень пергаментом — после ужина не придётся его отмывать.',
+        swapTip: 'Нет кабачка → замени на картофель, время увеличь на 10 минут.',
+      },
+      buckwheat_beef: {
+        id: 'buckwheat_beef',
+        name: 'Гречка с фаршем по-купечески',
+        time: '25 мин',
+        tagline: 'В одной сковороде',
+        ingredients: [
+          { name: 'Фарш (говяжий или куриный)', amount: '450 г', dept: 'meat' },
+          { name: 'Гречка', amount: '1 стакан', dept: 'pantry' },
+          { name: 'Лук репчатый', amount: '1 шт.', dept: 'veg' },
+          { name: 'Морковь', amount: '1 шт.', dept: 'veg' },
+          { name: 'Томатная паста', amount: '1 ст. л.', dept: 'pantry' },
+        ],
+        steps: [
+          'Обжарь фарш с нарезанным луком и тёртой морковью 8–10 минут.',
+          'Добавь томатную пасту, промытую гречку, соль и залей 2 стаканами горячей воды.',
+          'Накрой крышкой и томи на тихом огне 15 минут, пока вся вода не впитается.',
+        ],
+        rushTip: 'Залей гречку крутым кипятком из чайника — так она сварится на 5 минут быстрее.',
+        swapTip: 'Нет томатной пасты → замени на 2 ст. л. кетчупа или половинку спелого помидора.',
+      },
+      fish_rice: {
+        id: 'fish_rice',
+        name: 'Рыба под сметанной шапкой с рисом',
+        time: '25 мин',
+        tagline: 'Лёгкий и сытный ужин',
+        ingredients: [
+          { name: 'Филе белой рыбы (хек/минтай)', amount: '500 г', dept: 'meat' },
+          { name: 'Рис длиннозёрный', amount: '1 стакан', dept: 'pantry' },
+          { name: 'Сметана 15–20%', amount: '3 ст. л.', dept: 'dairy' },
+          { name: 'Укроп свежий', amount: '1 пучок', dept: 'veg' },
+          { name: 'Лимон (по желанию)', amount: '0,5 шт.', dept: 'veg' },
+        ],
+        steps: [
+          'Промой рис и поставь вариться в подсоленной воде (1:2) на 15–18 минут.',
+          'Выложи рыбу в форму, посоли, смажь сметаной и посыпь рубленым укропом.',
+          'Запекай в духовке при 190°C 15–18 минут или потуши под крышкой на сковороде.',
+        ],
+        rushTip: 'Бери филе без костей или рыбные медальоны — подготовка займёт ровно 2 минуты.',
+        swapTip: 'Нет сметаны → используй греческий йогурт или натуральный йогурт без добавок.',
+      },
+      quesadilla_chicken: {
+        id: 'quesadilla_chicken',
+        name: 'Домашняя кесадилья с курицей',
+        time: '15–20 мин',
+        tagline: 'Пятничный хит без доставки',
+        ingredients: [
+          { name: 'Лаваш или тортильи', amount: '4 листа', dept: 'pantry' },
+          { name: 'Филе куриное', amount: '350 г', dept: 'meat' },
+          { name: 'Сыр твёрдый', amount: '120 г', dept: 'dairy' },
+          { name: 'Помидор', amount: '1 шт.', dept: 'veg' },
+          { name: 'Сметана (для подачи)', amount: '2 ст. л.', dept: 'dairy' },
+        ],
+        steps: [
+          'Мелко нарежь курицу и быстро обжарь 6–7 минут с солью и паприкой.',
+          'На половину лепёшки выложи тёртый сыр, курицу, кубики помидора и сложи пополам.',
+          'Подсуши на сухой сковороде по 2 минуты с каждой стороны, пока сыр не расплавится.',
+        ],
+        rushTip: 'Если осталась готовая курица со вчера — ужин будет на столе за 7 минут.',
+        swapTip: 'Нет курицы → подойдут отварные яйца, тунец из банки или ветчина.',
+      },
+      baked_potatoes: {
+        id: 'baked_potatoes',
+        name: 'Запечённый картофель с тефтелями',
+        time: '35 мин',
+        tagline: 'Уютный субботний ужин',
+        ingredients: [
+          { name: 'Картофель', amount: '700 г', dept: 'veg' },
+          { name: 'Фарш домашний или куриный', amount: '450 г', dept: 'meat' },
+          { name: 'Яйцо куриное', amount: '1 шт.', dept: 'dairy' },
+          { name: 'Лук репчатый', amount: '1 шт.', dept: 'veg' },
+          { name: 'Масло растительное', amount: '2 ст. л.', dept: 'pantry' },
+        ],
+        steps: [
+          'Нарежь картофель дольками, сбрызни маслом, посоли и выложи на противень.',
+          'Смешай фарш, натёртый лук и яйцо; скатай небольшие шарики и положи рядом.',
+          'Запекай всё вместе 30–35 минут при 190°C до золотистого цвета.',
+        ],
+        rushTip: 'Молодой картофель можно не чистить — просто хорошо вымой его щёткой.',
+        swapTip: 'Нет фарша → замени на качественные куриные или индюшиные сосиски.',
+      },
+      warm_salad_eggs: {
+        id: 'warm_salad_eggs',
+        name: 'Тёплый салат с курицей и сухариками',
+        time: '15–20 мин',
+        tagline: 'Лёгкое завершение недели',
+        ingredients: [
+          { name: 'Филе куриное', amount: '350 г', dept: 'meat' },
+          { name: 'Салат (айсберг или пекинская)', amount: '0,5 кочана', dept: 'veg' },
+          { name: 'Помидоры черри', amount: '150 г', dept: 'veg' },
+          { name: 'Огурец', amount: '1 шт.', dept: 'veg' },
+          { name: 'Йогурт греческий (или сметана)', amount: '3 ст. л.', dept: 'dairy' },
+        ],
+        steps: [
+          'Нарежь курицу полосками и обжарь на сильном огне 7–8 минут до готовности.',
+          'Крупно порви листья салата, добавь нарезанные черри и огурец.',
+          'Выложи тёплую курицу сверху и заправь греческим йогуртом с солью.',
+        ],
+        rushTip: 'Обычный хлеб можно быстро подсушить на той же сковороде за 2 минуты вместо сухариков.',
+        swapTip: 'Нет курицы → замени на 3 варёных яйца или банку консервированной фасоли.',
+      },
+      // Extra alternatives for swapping
+      omelette_veggies: {
+        id: 'omelette_veggies',
+        name: 'Сытный омлет с помидорами и сыром',
+        time: '12 мин',
+        tagline: 'Когда сил совсем нет',
+        ingredients: [
+          { name: 'Яйца куриные', amount: '5 шт.', dept: 'dairy' },
+          { name: 'Молоко', amount: '100 мл', dept: 'dairy' },
+          { name: 'Помидор', amount: '1 шт.', dept: 'veg' },
+          { name: 'Сыр твёрдый', amount: '50 г', dept: 'dairy' },
+          { name: 'Зелень (укроп/лук)', amount: 'по вкусу', dept: 'veg' },
+        ],
+        steps: [
+          'Взбей яйца с молоком и солью вилкой до однородности.',
+          'Вылей на разогретую сковороду с нарезанным помидором.',
+          'Через 4 минуты посыпь сыром, накрой крышкой ещё на 3 минуты.',
+        ],
+        rushTip: 'Подавай прямо в сковороде с ломтиком цельнозернового хлеба.',
+        swapTip: 'Нет помидора → добавь замороженную стручковую фасоль или шпинат.',
+      },
+      rice_shrimp: {
+        id: 'rice_shrimp',
+        name: 'Рис с овощами и яйцом по-азиатски',
+        time: '15 мин',
+        tagline: 'Из того, что есть дома',
+        ingredients: [
+          { name: 'Рис (лучше вчерашний)', amount: '2 стакана', dept: 'pantry' },
+          { name: 'Овощная смесь (заморозка)', amount: '300 г', dept: 'veg' },
+          { name: 'Яйца куриные', amount: '2 шт.', dept: 'dairy' },
+          { name: 'Соевый соус', amount: '2 ст. л.', dept: 'pantry' },
+        ],
+        steps: [
+          'Обжарь овощную смесь на сковороде 5 минут.',
+          'Сдвинь овощи в сторону, вбей 2 яйца и быстро перемешай лопаткой.',
+          'Добавь рис и соевый соус, прогрей всё вместе 3–4 минуты.',
+        ],
+        rushTip: 'Идеальный способ вкусно доесть оставшийся со вчерашнего дня рис.',
+        swapTip: 'Нет соевого соуса → просто посоли и добавь щепотку чесночного порошка.',
+      },
+    };
+
+    const DEFAULT_PLAN = {
+      mon: 'pasta_turkey',
+      tue: 'chicken_sheetpan',
+      wed: 'buckwheat_beef',
+      thu: 'fish_rice',
+      fri: 'quesadilla_chicken',
+      sat: 'baked_potatoes',
+      sun: 'warm_salad_eggs',
+    };
+
+    const SWAPS_CHEAT_SHEET = [
+      { from: 'Кабачок', to: 'Картофель или баклажан', note: 'С картофелем готовь на 10 мин дольше' },
+      { from: 'Куриное филе', to: 'Филе индейки или бедро без кости', note: 'Бедро будет даже сочнее' },
+      { from: 'Сметана', to: 'Греческий йогурт', note: '1:1, вкус почти не меняется' },
+      { from: 'Сливки', to: 'Молоко + сливочное масло', note: 'На 150 мл молока — 1 ст. л. масла' },
+      { from: 'Томатная паста', to: 'Кетчуп или свежий помидор', note: 'На 1 ст. л. пасты — 2 ст. л. кетчупа' },
+      { from: 'Филе белой рыбы', to: 'Рыбные медальоны или тунец в банке', note: 'Минимум подготовки перед готовкой' },
+      { from: 'Твёрдый сыр', to: 'Плавленый сыр (сливочный)', note: 'Отлично тянется в пасте и кесадилье' },
+      { from: 'Лук репчатый', to: 'Сушёный лук или лук-порей', note: '1 ч. л. сушёного вместо 1 луковицы' },
+    ];
+
+    const EMERGENCY_DINNERS = [
+      { title: 'Лаваш с сыром и ветчиной на сковороде', time: '8 мин', desc: 'Свернуть конвертом, подсушить по 2 минуты с каждой стороны.' },
+      { title: 'Гречка с яйцом и зелёным луком', time: '12 мин', desc: 'В готовую тёплую гречку добавить 2 жареных яйца и масло.' },
+      { title: 'Сырные макароны «всё в одной кастрюле»', time: '14 мин', desc: 'Варить пасту в небольшом количестве воды, в конце добавить сыр и масло.' },
+    ];
+
+    const STORAGE_KEY = 'menu_no_headache_state_v1';
+
+    const loadState = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            activeTab: parsed.activeTab || 'menu',
+            selectedDay: parsed.selectedDay || 'tue',
+            plan: { ...DEFAULT_PLAN, ...(parsed.plan || {}) },
+            completedDays: parsed.completedDays || {},
+            checkedItems: parsed.checkedItems || {},
+            customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
+            showFullWeek: false,
+            swapSearch: '',
+          };
+        }
+      } catch (e) {
+        console.warn('Could not load state', e);
+      }
+      return {
+        activeTab: 'menu',
+        selectedDay: 'tue', // Starts on Tuesday to highlight PDF example
+        plan: { ...DEFAULT_PLAN },
+        completedDays: {},
+        checkedItems: {},
+        customItems: [],
+        showFullWeek: false,
+        swapSearch: '',
+      };
+    };
+
+    const saveState = () => {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            activeTab: state.activeTab,
+            selectedDay: state.selectedDay,
+            plan: state.plan,
+            completedDays: state.completedDays,
+            checkedItems: state.checkedItems,
+            customItems: state.customItems,
+          })
+        );
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+    };
+
+    const state = loadState();
+
+    // Telegram WebApp subtle init
+    if (window.Telegram && window.Telegram.WebApp) {
+      try {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      } catch (e) {}
+    }
+
+    // UI Helpers
+    const mainContent = document.getElementById('mainContent');
+    const toastEl = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastText.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-2');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+      }, 2100);
+    }
+
+    function getShoppingGroups() {
+      const map = new Map();
+      DEPARTMENTS.forEach((d) => map.set(d.id, []));
+
+      // Deduplicate ingredients by normalized name
+      const seen = new Map();
+
+      Object.values(state.plan).forEach((dishId) => {
+        const dish = DISH_LIBRARY[dishId];
+        if (!dish) return;
+        dish.ingredients.forEach((ing) => {
+          const key = `${ing.dept}::${ing.name.toLowerCase().trim()}`;
+          if (!seen.has(key)) {
+            seen.set(key, {
+              key,
+              name: ing.name,
+              amounts: [ing.amount],
+              dept: ing.dept,
+              custom: false,
+            });
+          } else {
+            const existing = seen.get(key);
+            if (!existing.amounts.includes(ing.amount)) {
+              existing.amounts.push(ing.amount);
+            }
+          }
+        });
+      });
+
+      seen.forEach((item) => {
+        const list = map.get(item.dept) || map.get('pantry');
+        list.push({
+          key: item.key,
+          name: item.name,
+          amount: item.amounts.join(' + '),
+          custom: false,
+        });
+      });
+
+      state.customItems.forEach((c) => {
+        const list = map.get('pantry');
+        list.push({
+          key: `custom::${c.id}`,
+          name: c.name,
+          amount: 'своё',
+          custom: true,
+          customId: c.id,
+        });
+      });
+
+      return map;
+    }
+
+    function updateNav() {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.classList.add('text-sage', 'bg-sage-light/70');
+          btn.classList.remove('text-charcoal/55');
+        } else {
+          btn.classList.remove('text-sage', 'bg-sage-light/70');
+          btn.classList.add('text-charcoal/55');
+        }
+      });
+
+      // Badge for unchecked shopping items count
+      const groups = getShoppingGroups();
+      let unchecked = 0;
+      groups.forEach((items) => {
+        items.forEach((item) => {
+          if (!state.checkedItems[item.key]) unchecked++;
+        });
+      });
+      const badge = document.getElementById('navShoppingBadge');
+      if (unchecked > 0 && state.activeTab !== 'shopping') {
+        badge.textContent = unchecked > 99 ? '99' : unchecked;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    /* ==================== TAB 1: MENU ==================== */
+    function renderMenuTab() {
+      const dayObj = DAYS.find((d) => d.id === state.selectedDay) || DAYS[1];
+      const dish = DISH_LIBRARY[state.plan[dayObj.id]] || DISH_LIBRARY.chicken_sheetpan;
+      const isDone = !!state.completedDays[dayObj.id];
+
+      const pillsHtml = DAYS.map((d) => {
+        const active = d.id === state.selectedDay;
+        const done = !!state.completedDays[d.id];
+        return `
+          <button
+            data-day="${d.id}"
+            class="day-pill shrink-0 flex flex-col items-center justify-center min-w-[46px] h-[56px] rounded-2xl border transition-all ${
+              active
+                ? 'bg-sage text-white border-sage shadow-sm'
+                : 'bg-white text-charcoal border-black/[0.06] hover:border-sage/40'
+            }"
+          >
+            <span class="text-[13px] font-bold">${d.short}</span>
+            <span class="mt-1 h-1.5 w-1.5 rounded-full ${
+              done ? (active ? 'bg-white' : 'bg-sage') : 'bg-transparent'
+            }"></span>
+          </button>
+        `;
+      }).join('');
+
+      const ingredientsHtml = dish.ingredients
+        .map(
+          (ing) => `
+          <li class="flex items-baseline justify-between gap-3 py-1.5 border-b border-dashed border-black/[0.07] last:border-b-0">
+            <span class="text-[14px] text-charcoal">${ing.name}</span>
+            <span class="text-[13px] font-medium text-charcoal/55 shrink-0">${ing.amount}</span>
+          </li>
+        `
+        )
+        .join('');
+
+      const stepsHtml = dish.steps
+        .map(
+          (step, idx) => `
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 h-6 w-6 rounded-full bg-sage-light text-sage text-[12px] font-bold flex items-center justify-center mt-0.5">${idx + 1}</span>
+            <p class="text-[14px] leading-[1.45] text-charcoal/90">${step}</p>
+          </div>
+        `
+        )
+        .join('');
+
+      const fullWeekHtml = state.showFullWeek
+        ? `
+          <div class="mt-3 space-y-2 animate-fade-in">
+            ${DAYS.map((d) => {
+              const dDish = DISH_LIBRARY[state.plan[d.id]];
+              const dDone = !!state.completedDays[d.id];
+              return `
+                <button data-jump-day="${d.id}" class="w-full text-left bg-white rounded-2xl p-3 border border-black/[0.06] flex items-center justify-between gap-3 hover:border-sage/40 transition-colors">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="shrink-0 w-9 h-9 rounded-xl ${dDone ? 'bg-sage text-white' : 'bg-cream text-charcoal/70'} font-bold text-[12px] flex items-center justify-center">${d.short}</span>
+                    <div class="min-w-0">
+                      <p class="text-[14px] font-semibold text-charcoal truncate ${dDone ? 'line-through opacity-60' : ''}">${dDish.name}</p>
+                      <p class="text-[12px] text-charcoal/50">${dDish.time} · ${dDish.tagline}</p>
+                    </div>
+                  </div>
+                  <svg class="w-4 h-4 text-charcoal/30 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `
+        : '';
+
+      mainContent.innerHTML = `
+        <div class="animate-fade-in space-y-4">
+          <!-- Day Selector Pills -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+            ${pillsHtml}
+          </div>
+
+          <!-- Featured Dinner Card -->
+          <article class="bg-white rounded-3xl p-5 border border-black/[0.06] shadow-[0_6px_24px_rgba(31,36,33,0.04)]">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 rounded-full bg-sage-light text-sage px-2.5 py-1 text-[11.5px] font-semibold">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  ${dish.time}
+                </span>
+                <span class="inline-flex items-center rounded-full bg-terra-light text-terra px-2.5 py-1 text-[11.5px] font-semibold">
+                  ${dish.tagline}
+                </span>
+              </div>
+              <span class="text-[12px] font-medium text-charcoal/45 shrink-0">${dayObj.full}</span>
+            </div>
+
+            <h2 class="text-[20px] font-extrabold leading-snug text-charcoal tracking-tight mb-4 ${isDone ? 'line-through opacity-55' : ''}">
+              ${dish.name}
+            </h2>
+
+            <!-- Ingredients -->
+            <div class="mb-5">
+              <h3 class="text-[12px] font-bold uppercase tracking-wider text-charcoal/45 mb-2">Ингредиенты</h3>
+              <ul class="bg-cream/80 rounded-2xl px-3.5 py-2 border border-black/[0.04]">
+                ${ingredientsHtml}
+              </ul>
+            </div>
+
+            <!-- Steps 1-2-3 -->
+            <div class="mb-5">
+              <h3 class="text-[12px] font-bold uppercase tracking-wider text-charcoal/45 mb-3">Как приготовить (1–2–3)</h3>
+              <div class="space-y-3">
+                ${stepsHtml}
+              </div>
+            </div>
+
+            <!-- Rush Tip Box -->
+            <div class="rounded-2xl bg-sage-light/70 border border-sage/15 p-3.5 mb-2.5 flex items-start gap-2.5">
+              <span class="text-[16px] leading-none mt-0.5">⚡</span>
+              <div>
+                <p class="text-[12px] font-bold text-sage uppercase tracking-wide">Совет на случай спешки</p>
+                <p class="text-[13px] text-charcoal/85 mt-0.5 leading-snug">${dish.rushTip}</p>
+              </div>
+            </div>
+
+            <!-- Swap Tip Box -->
+            <div class="rounded-2xl bg-terra-light/85 border border-terra/15 p-3.5 mb-5 flex items-start gap-2.5">
+              <span class="text-[16px] leading-none mt-0.5">🔄</span>
+              <div>
+                <p class="text-[12px] font-bold text-terra uppercase tracking-wide">Нет продукта?</p>
+                <p class="text-[13px] text-charcoal/85 mt-0.5 leading-snug">${dish.swapTip}</p>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="toggleDoneBtn" class="flex items-center justify-center gap-1.5 rounded-2xl py-3 px-3 text-[13.5px] font-semibold transition-all active:scale-[0.98] ${
+                isDone
+                  ? 'bg-sage-light text-sage border border-sage/30'
+                  : 'bg-sage text-white shadow-sm hover:bg-sage-dark'
+              }">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                ${isDone ? 'Готово!' : 'Отметить готовым'}
+              </button>
+
+              <button id="openSwapBtn" class="flex items-center justify-center gap-1.5 rounded-2xl py-3 px-3 text-[13.5px] font-semibold bg-cream text-charcoal border border-black/[0.09] hover:border-sage/40 transition-all active:scale-[0.98]">
+                <svg class="w-4 h-4 text-charcoal/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                Заменить блюдо
+              </button>
+            </div>
+          </article>
+
+          <!-- Full Week Overview Toggle -->
+          <div>
+            <button id="toggleFullWeekBtn" class="w-full bg-white rounded-2xl py-3 px-4 border border-black/[0.06] flex items-center justify-between text-[13.5px] font-semibold text-charcoal hover:border-sage/30 transition-colors">
+              <span>Неделя целиком (7 ужинов)</span>
+              <svg class="w-4 h-4 text-charcoal/50 transition-transform ${state.showFullWeek ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            ${fullWeekHtml}
+          </div>
+        </div>
+      `;
+
+      // Event Listeners for Tab 1
+      mainContent.querySelectorAll('.day-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedDay = btn.dataset.day;
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById('toggleDoneBtn')?.addEventListener('click', () => {
+        state.completedDays[state.selectedDay] = !state.completedDays[state.selectedDay];
+        saveState();
+        showToast(state.completedDays[state.selectedDay] ? 'Ужин отмечен готовым!' : 'Отметка снята');
+        render();
+      });
+
+      document.getElementById('openSwapBtn')?.addEventListener('click', openSwapModal);
+
+      document.getElementById('toggleFullWeekBtn')?.addEventListener('click', () => {
+        state.showFullWeek = !state.showFullWeek;
+        render();
+      });
+
+      mainContent.querySelectorAll('[data-jump-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedDay = btn.dataset.jumpDay;
+          state.showFullWeek = false;
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    /* ==================== TAB 2: SHOPPING LIST ==================== */
+    function renderShoppingTab() {
+      const groups = getShoppingGroups();
+      let total = 0;
+      let checked = 0;
+      groups.forEach((items) => {
+        items.forEach((item) => {
+          total++;
+          if (state.checkedItems[item.key]) checked++;
+        });
+      });
+      const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+
+      const sectionsHtml = DEPARTMENTS.map((dept) => {
+        const items = groups.get(dept.id) || [];
+        if (items.length === 0) return '';
+        const listHtml = items
+          .map((item) => {
+            const isChecked = !!state.checkedItems[item.key];
+            return `
+              <label class="flex items-center gap-3 py-2.5 border-b border-black/[0.05] last:border-b-0 cursor-pointer select-none">
+                <input type="checkbox" class="custom-check shopping-check" data-key="${item.key}" ${isChecked ? 'checked' : ''} />
+                <div class="flex-1 min-w-0 flex items-baseline justify-between gap-2">
+                  <span class="text-[14px] transition-all ${isChecked ? 'line-through text-charcoal/40' : 'text-charcoal'}">${item.name}</span>
+                  <span class="text-[12px] text-charcoal/45 shrink-0">${item.amount}</span>
+                </div>
+                ${
+                  item.custom
+                    ? `<button type="button" data-del-custom="${item.customId}" class="p-1 text-charcoal/35 hover:text-terra" title="Удалить">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                      </button>`
+                    : ''
+                }
+              </label>
+            `;
+          })
+          .join('');
+
+        return `
+          <section class="bg-white rounded-3xl p-4 border border-black/[0.06] shadow-[0_4px_16px_rgba(31,36,33,0.03)]">
+            <h3 class="flex items-center gap-2 text-[14px] font-bold text-charcoal mb-1">
+              <span>${dept.icon}</span>
+              <span>${dept.name}</span>
+            </h3>
+            <div>${listHtml}</div>
+          </section>
+        `;
+      }).join('');
+
+      mainContent.innerHTML = `
+        <div class="animate-fade-in space-y-3.5">
+          <!-- Progress Card -->
+          <div class="bg-white rounded-3xl p-4 border border-black/[0.06] shadow-[0_4px_16px_rgba(31,36,33,0.03)]">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-[15px] font-bold text-charcoal">Куплено ${checked} из ${total}</h2>
+              <span class="text-[12.5px] font-bold text-sage">${pct}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden">
+              <div class="h-full bg-sage rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+
+            <!-- Add Custom Item -->
+            <form id="customItemForm" class="mt-3.5 flex gap-2">
+              <input
+                id="customItemInput"
+                type="text"
+                placeholder="Добавить своё (хлеб, чай, яблоки)..."
+                class="flex-1 min-w-0 rounded-xl bg-cream border border-black/[0.08] px-3 py-2.5 text-[13.5px] text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:border-sage"
+              />
+              <button type="submit" class="shrink-0 rounded-xl bg-sage text-white px-3.5 py-2.5 text-[13.5px] font-semibold hover:bg-sage-dark active:scale-[0.98] transition-all">
+                +
+              </button>
+            </form>
+
+            <!-- Action buttons -->
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <button id="copyListBtn" class="flex items-center justify-center gap-1.5 rounded-xl bg-sage-light text-sage py-2.5 px-3 text-[12.5px] font-semibold hover:bg-sage hover:text-white transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                Скопировать список
+              </button>
+              <button id="resetChecksBtn" class="flex items-center justify-center gap-1.5 rounded-xl bg-cream text-charcoal/70 border border-black/[0.07] py-2.5 px-3 text-[12.5px] font-semibold hover:text-charcoal transition-colors">
+                Сбросить отметки
+              </button>
+            </div>
+          </div>
+
+          <!-- Grouped Lists -->
+          ${sectionsHtml}
+        </div>
+      `;
+
+      // Listeners
+      mainContent.querySelectorAll('.shopping-check').forEach((chk) => {
+        chk.addEventListener('change', (e) => {
+          const key = e.target.dataset.key;
+          if (e.target.checked) {
+            state.checkedItems[key] = true;
+          } else {
+            delete state.checkedItems[key];
+          }
+          saveState();
+          renderShoppingTab();
+          updateNav();
+        });
+      });
+
+      mainContent.querySelectorAll('[data-del-custom]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = btn.dataset.delCustom;
+          state.customItems = state.customItems.filter((c) => c.id !== id);
+          delete state.checkedItems[`custom::${id}`];
+          saveState();
+          renderShoppingTab();
+          updateNav();
+        });
+      });
+
+      document.getElementById('customItemForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('customItemInput');
+        const val = input.value.trim();
+        if (!val) return;
+        state.customItems.push({ id: String(Date.now()), name: val });
+        saveState();
+        input.value = '';
+        renderShoppingTab();
+        updateNav();
+      });
+
+      document.getElementById('copyListBtn')?.addEventListener('click', () => {
+        const lines = ['Список покупок — Меню без головной боли:'];
+        DEPARTMENTS.forEach((dept) => {
+          const items = (groups.get(dept.id) || []).filter((i) => !state.checkedItems[i.key]);
+          if (items.length > 0) {
+            lines.push(`\n${dept.icon} ${dept.name}:`);
+            items.forEach((i) => lines.push(`- ${i.name} (${i.amount})`));
+          }
+        });
+        const text = lines.length > 1 ? lines.join('\n') : 'Всё уже куплено! 🎉';
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Список скопирован!');
+        } catch (err) {
+          showToast('Не удалось скопировать');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      document.getElementById('resetChecksBtn')?.addEventListener('click', () => {
+        state.checkedItems = {};
+        saveState();
+        showToast('Отметки сброшены');
+        renderShoppingTab();
+        updateNav();
+      });
+    }
+
+    /* ==================== TAB 3: SWAPS ==================== */
+    function renderSwapsTab() {
+      const q = (state.swapSearch || '').toLowerCase().trim();
+      const filtered = SWAPS_CHEAT_SHEET.filter(
+        (s) =>
+          s.from.toLowerCase().includes(q) ||
+          s.to.toLowerCase().includes(q) ||
+          s.note.toLowerCase().includes(q)
+      );
+
+      const swapsHtml = filtered.length
+        ? filtered
+            .map(
+              (s) => `
+            <div class="bg-white rounded-2xl p-3.5 border border-black/[0.06] flex flex-col gap-1">
+              <div class="flex items-center gap-2 text-[14px]">
+                <span class="font-semibold text-charcoal/55 line-through decoration-terra/60">${s.from}</span>
+                <svg class="w-3.5 h-3.5 text-sage shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                <span class="font-bold text-charcoal">${s.to}</span>
+              </div>
+              <p class="text-[12.5px] text-charcoal/55">${s.note}</p>
+            </div>
+          `
+            )
+            .join('')
+        : `<p class="text-center text-[13.5px] text-charcoal/50 py-6">Ничего не найдено по запросу «${state.swapSearch}»</p>`;
+
+      const emergencyHtml = EMERGENCY_DINNERS.map(
+        (d) => `
+        <div class="bg-white/90 rounded-2xl p-3.5 border border-terra/15 flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[14px] font-bold text-charcoal">${d.title}</p>
+            <p class="text-[12.5px] text-charcoal/65 mt-0.5 leading-snug">${d.desc}</p>
+          </div>
+          <span class="shrink-0 rounded-full bg-terra-light text-terra px-2 py-0.5 text-[11px] font-bold">${d.time}</span>
+        </div>
+      `
+      ).join('');
+
+      mainContent.innerHTML = `
+        <div class="animate-fade-in space-y-4">
+          <!-- Search Bar -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-charcoal/40 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              id="swapSearchInput"
+              type="text"
+              value="${state.swapSearch}"
+              placeholder="Найти замену (например, сливки, кабачок)..."
+              class="w-full rounded-2xl bg-white border border-black/[0.08] pl-10 pr-4 py-3 text-[13.5px] text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:border-sage shadow-[0_2px_10px_rgba(31,36,33,0.03)]"
+            />
+          </div>
+
+          <!-- Swaps List -->
+          <div>
+            <h2 class="text-[12px] font-bold uppercase tracking-wider text-charcoal/45 mb-2 px-1">Если продукта нет в магазине или дома</h2>
+            <div class="space-y-2.5">${swapsHtml}</div>
+          </div>
+
+          <!-- Emergency Dinners -->
+          <div class="rounded-3xl bg-terra-light/60 border border-terra/15 p-4">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-[17px]">⏱️</span>
+              <div>
+                <h2 class="text-[14.5px] font-bold text-charcoal">Если совсем нет времени</h2>
+                <p class="text-[12px] text-charcoal/60">3 идеи ужина быстрее 15 минут</p>
+              </div>
+            </div>
+            <div class="space-y-2.5">${emergencyHtml}</div>
+          </div>
+        </div>
+      `;
+
+      const searchInput = document.getElementById('swapSearchInput');
+      searchInput?.addEventListener('input', (e) => {
+        state.swapSearch = e.target.value;
+        const caret = e.target.selectionStart;
+        renderSwapsTab();
+        const nextInput = document.getElementById('swapSearchInput');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(caret, caret);
+        }
+      });
+    }
+
+    /* ==================== SWAP DISH MODAL ==================== */
+    function openSwapModal() {
+      const modal = document.getElementById('swapModal');
+      const list = document.getElementById('swapModalList');
+      const dayObj = DAYS.find((d) => d.id === state.selectedDay);
+      const currentDishId = state.plan[state.selectedDay];
+
+      document.getElementById('swapModalSubtitle').textContent = `Выберите другое блюдо на ${dayObj.full.toLowerCase()}`;
+
+      list.innerHTML = Object.values(DISH_LIBRARY)
+        .filter((d) => d.id !== currentDishId)
+        .map(
+          (d) => `
+          <button data-pick-dish="${d.id}" class="w-full text-left bg-white rounded-2xl p-3.5 border border-black/[0.06] hover:border-sage/50 transition-all active:scale-[0.99] flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[14px] font-bold text-charcoal truncate">${d.name}</p>
+              <p class="text-[12px] text-charcoal/55 mt-0.5">${d.time} · ${d.tagline}</p>
+            </div>
+            <span class="shrink-0 rounded-full bg-sage-light text-sage px-2.5 py-1 text-[11.5px] font-semibold">Выбрать</span>
+          </button>
+        `
+        )
+        .join('');
+
+      modal.classList.remove('hidden');
+
+      list.querySelectorAll('[data-pick-dish]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.plan[state.selectedDay] = btn.dataset.pickDish;
+          state.completedDays[state.selectedDay] = false;
+          saveState();
+          modal.classList.add('hidden');
+          showToast('Блюдо заменено!');
+          render();
+        });
+      });
+    }
+
+    document.getElementById('closeSwapModal').addEventListener('click', () => {
+      document.getElementById('swapModal').classList.add('hidden');
+    });
+    document.getElementById('swapModal').addEventListener('click', (e) => {
+      if (e.target.id === 'swapModal') {
+        document.getElementById('swapModal').classList.add('hidden');
+      }
+    });
+
+    /* ==================== NAVIGATION & RENDER ==================== */
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    });
+
+    function render() {
+      updateNav();
+      if (state.activeTab === 'menu') {
+        renderMenuTab();
+      } else if (state.activeTab === 'shopping') {
+        renderShoppingTab();
+      } else {
+        renderSwapsTab();
+      }
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
+```
