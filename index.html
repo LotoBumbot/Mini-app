@@ -1130,5 +1130,65 @@
     // Initial render
     render();
   </script>
-</body>
+<script>
+(function () {
+  const stems = (s) => s.toLowerCase().replace(/ё/g, 'е')
+    .replace(/\(.*?\)/g, '').split(/[^а-яa-z]+/)
+    .filter((w) => w.length > 2)
+    .map((w) => w.slice(0, w.length <= 4 ? 3 : 5));
+
+  function bought() {
+    const list = [];
+    Object.keys(state.checkedItems).forEach((key) => {
+      const [dept, name] = key.split('::');
+      if (dept === 'custom') {
+        const item = state.customItems.find((c) => c.id === name);
+        if (item) list.push(stems(item.name));
+      } else list.push(stems(name));
+    });
+    return list.filter((s) => s.length);
+  }
+
+  function has(ingredient, list) {
+    const need = stems(ingredient);
+    return list.some((s) =>
+      s.every((w) => need.includes(w)) ||
+      (need[0] === 'фарш' && s.includes('фарш')));
+  }
+
+  function card(dish, missing) {
+    return `<details class="bg-white rounded-2xl p-3.5 border border-black/10">
+      <summary class="text-[14px] font-bold">${dish.name} · ${dish.time}</summary>
+      ${missing.length ? `<p class="text-[13px] text-terra mt-2">Не хватает: ${missing.join(', ')}</p>` : ''}
+      <p class="text-[13px] mt-2">${dish.ingredients.map((i) => `${i.name} (${i.amount})`).join(', ')}</p>
+      <ol class="list-decimal pl-5 mt-2 text-[13px]">${dish.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+    </details>`;
+  }
+
+  const original = renderShoppingTab;
+  renderShoppingTab = function () {
+    original();
+    const list = bought();
+    const results = Object.values(DISH_LIBRARY).map((dish) => ({
+      dish,
+      missing: dish.ingredients
+        .filter((i) => i.amount !== 'по вкусу' && !i.name.includes('по желанию'))
+        .filter((i) => !has(i.name, list))
+        .map((i) => i.name),
+    }));
+    const ready = results.filter((r) => !r.missing.length);
+    const almost = results.filter((r) => r.missing.length > 0 && r.missing.length <= 2);
+
+    mainContent.insertAdjacentHTML('beforeend', `
+      <div class="mt-5 space-y-2.5">
+        <h2 class="text-[16px] font-bold">Что можно приготовить</h2>
+        ${ready.map((r) => card(r.dish, [])).join('') ||
+          '<p class="text-[13px]">Отметьте купленные продукты, и здесь появятся блюда.</p>'}
+        ${almost.length ? '<h3 class="text-[14px] font-bold pt-2">Почти хватает</h3>' : ''}
+        ${almost.map((r) => card(r.dish, r.missing)).join('')}
+      </div>`);
+  };
+  render();
+})();
+      </script></body>
 </html>
