@@ -1223,5 +1223,69 @@
   };
   render();
 })();
-      </script></body>
+      </script><script>
+(function () {
+  const previous = renderShoppingTab;
+  renderShoppingTab = function () {
+    previous();
+    mainContent.lastElementChild.remove();
+
+    const got = [];
+    getShoppingGroups().forEach((items, dept) => items.forEach((i) => {
+      if (state.checkedItems[i.key]) got.push({ name: i.name.replace(/\s*\(.*?\)/g, ''), dept });
+    }));
+    const pick = (re) => got.filter((p) => re.test(p.name.toLowerCase())).map((p) => p.name);
+
+    const meats = got.filter((p) => p.dept === 'meat').map((p) => p.name);
+    const grains = pick(/макарон|спагет|лапш|вермишел|^рис|гречк|булгур|перлов|пшен|лаваш|тортил/);
+    const potato = pick(/картоф|картошк/);
+    const bases = grains.concat(potato);
+    const raw = pick(/огур|салат|черри|укроп|зелень|лимон/);
+    const veg = got.filter((p) => p.dept === 'veg').map((p) => p.name)
+      .filter((n) => !raw.includes(n) && !potato.includes(n));
+    const sauce = pick(/сливки|сметан|йогурт|томатн|соев|кетчуп/)[0];
+    const cheese = pick(/^сыр/)[0];
+    const eggs = pick(/^яйц/)[0];
+
+    const meatStep = (m) => {
+      const n = m.toLowerCase();
+      if (/сердеч|желуд/.test(n)) return 'очистите, обжарьте 5 минут, затем тушите с водой под крышкой 40 минут (желудки до мягкости, около часа)';
+      if (/печен/.test(n)) return 'обжарьте и тушите 10–12 минут, внутри не должно быть розового';
+      if (/говя|свинин|баран/.test(n) && !/фарш/.test(n)) return 'нарежьте, обжарьте и тушите с водой 60–90 минут до мягкости';
+      if (/рыб|хек|минтай|лосос/.test(n)) return 'готовьте под крышкой 12–15 минут';
+      return 'обжарьте и доведите до полной готовности, 15–20 минут';
+    };
+
+    const card = (title, steps) => `<details class="bg-white rounded-2xl p-3.5 border border-black/10">
+      <summary class="text-[14px] font-bold">${title}</summary>
+      <ol class="list-decimal pl-5 mt-2 text-[13px]">${steps.filter(Boolean).map((s) => `<li>${s}</li>`).join('')}</ol>
+    </details>`;
+
+    const finish = (base) => [
+      veg.length && `Добавьте овощи: ${veg.join(', ')}. Готовьте до мягкости.`,
+      sauce && `Добавьте: ${sauce}. Прогрейте 3–5 минут.`,
+      base && `Отдельно приготовьте: ${base}.`,
+      cheese && `Посыпьте: ${cheese}.`,
+      raw.length && `Подайте свежими: ${raw.join(', ')}.`,
+    ];
+
+    let cards = meats.map((m, i) => {
+      const base = bases[i % (bases.length || 1)];
+      return card(base ? `${m} + ${base}` : `${m} с тем, что есть`, [`${m}: ${meatStep(m)}.`, ...finish(base)]);
+    });
+
+    if (!meats.length && (eggs || bases.length || veg.length)) {
+      const main = eggs || bases[0] || veg[0];
+      cards = [card(`Ужин без мяса: ${main}`, [eggs && `Пожарьте: ${eggs}.`, ...finish(bases[0])])];
+    }
+
+    mainContent.insertAdjacentHTML('beforeend', `<div class="mt-5 space-y-2.5">
+      <h2 class="text-[16px] font-bold">Ужины из ваших продуктов</h2>
+      <p class="text-[12px]">Соль, масло и вода считаются дома.</p>
+      ${cards.join('') || '<p class="text-[13px]">Отметьте купленные продукты.</p>'}
+    </div>`);
+  };
+  render();
+})();
+                             </script></body>
 </html>
