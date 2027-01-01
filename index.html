@@ -1177,7 +1177,7 @@
         .map((i) => i.name),
     }));
     const ready = results.filter((r) => !r.missing.length);
-    const almost = results.filter((r) => r.missing.length > 0 && r.missing.length <= 2);
+    const almost = results.filter((r) => r.missing.length && r.dish.ingredients.some((i) => has(i.name, list))).sort((a, b) => a.missing.length - b.missing.length);
 
     mainContent.insertAdjacentHTML('beforeend', `
       <div class="mt-5 space-y-2.5">
