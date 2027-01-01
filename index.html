@@ -1390,7 +1390,7 @@
   const S = ['Яблоко', 'Кефир или йогурт', 'Горсть орехов', 'Морковные палочки', 'Банан', 'Творог с зеленью', 'Груша', 'Сухофрукты', 'Огурец с сыром', 'Хлебцы'];
 
   const now = new Date();
-  const total = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const total = 31;
   let day = now.getDate();
 
   function addToList(items) {
@@ -1461,6 +1461,48 @@
   };
 
   document.querySelector('header p').textContent = 'Меню на месяц';
+  render();
+})();
+                             </script><script>
+(function () {
+  const base = renderMenuTab;
+  const today = new Date();
+  let view = new Date(today.getFullYear(), today.getMonth(), 1);
+  let sel = today;
+
+  renderMenuTab = function () {
+    base();
+    const row = mainContent.firstElementChild;
+    const keeper = row.querySelector('[data-d]');
+    row.style.display = 'none';
+    const y = view.getFullYear(), m = view.getMonth();
+    const count = new Date(y, m + 1, 0).getDate();
+    const empty = (view.getDay() + 6) % 7;
+    const cells = Array(empty).fill('<span></span>').concat(Array.from({ length: count }, (_, i) => {
+      const on = new Date(y, m, i + 1).toDateString() === sel.toDateString();
+      return `<button data-cal="${i + 1}" class="h-10 rounded-xl ${on ? 'bg-sage text-white' : 'bg-white'}">${i + 1}</button>`;
+    }));
+    row.insertAdjacentHTML('beforebegin', `<div class="mb-3">
+      <div class="flex justify-between items-center mb-2">
+        <button data-m="-1" class="px-4 py-1">‹</button>
+        <b>${view.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}</b>
+        <button data-m="1" class="px-4 py-1">›</button>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[13px]">
+        ${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d) => `<b>${d}</b>`).join('')}${cells.join('')}
+      </div>
+      <p class="mt-3 font-bold">${sel.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+    </div>`);
+    mainContent.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => {
+      view = new Date(y, m + Number(b.dataset.m), 1);
+      render();
+    });
+    mainContent.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => {
+      sel = new Date(y, m, Number(b.dataset.cal));
+      keeper.dataset.d = b.dataset.cal;
+      keeper.click();
+    });
+  };
   render();
 })();
                              </script></body>
