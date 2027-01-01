@@ -1863,5 +1863,31 @@
   };
   render();
 })();
+</script><script>
+(function () {
+  const X = [
+    ['Творожные оладьи', 'творог, яйцо, мука, сахар',
+     'Разомните 500 г творога с 2 яйцами и 2 ст. л. сахара.|Добавьте 5 ст. л. муки и щепотку соли.|Жарьте ложкой на слабом огне по 4 минуты с каждой стороны.'],
+    ['Суп с рисом и курицей', 'курица, рис, картофель, морковь, лук',
+     'Варите 500 г курицы в 2,5 л воды 30 минут, снимая пену.|3 картофелины нарежьте кубиками, морковь и лук мелко.|Добавьте овощи и 80 г риса, посолите, варите 20 минут.'],
+    ['Праздничная курица с картофелем', 'курица, картофель, чеснок, сметана',
+     '1 кг курицы нарежьте кусками, 1 кг картофеля дольками, 3 зубчика чеснока мелко.|Смешайте всё со 150 г сметаны и солью.|Запекайте 50 минут при 200°C.'],
+  ];
+
+  const base = renderMenuTab;
+  renderMenuTab = function () {
+    base();
+    if (mainContent.querySelector('[data-d].bg-sage').dataset.d !== '31') return;
+    mainContent.querySelectorAll('.rounded-3xl.p-4').forEach((card, n) => {
+      const [title, products, steps] = X[n];
+      card.children[1].textContent = title;
+      card.children[2].textContent = products;
+      card.querySelector('details').innerHTML = `
+        <summary class="font-bold text-sage">Как приготовить (4 порции)</summary>
+        <ol class="list-decimal pl-5 mt-1">${steps.split('|').map((s) => `<li>${s}</li>`).join('')}</ol>`;
+    });
+  };
+  render();
+})();
 </script></body>
 </html>
